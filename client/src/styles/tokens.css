@@ -1,0 +1,89 @@
+/* Hallmark · custom · genre: atmospheric · posture: restrained · hero: Stage · nav: edge-aligned · footer: colophon · signature: Flagship hardware carousel & live setup configurator */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · Dark Carbon + Acid Volt hardware flagship storefront */
+
+:root {
+  /* Dark Carbon Hardware Neutral Ramp (OKLCH, cool carbon hue 250) */
+  --color-paper: oklch(11.5% 0.006 250);
+  --color-paper-2: oklch(15.5% 0.008 250);
+  --color-paper-3: oklch(19.5% 0.010 250);
+  --color-paper-4: oklch(24% 0.011 250);
+
+  --color-ink: oklch(96% 0.004 250);
+  --color-ink-2: oklch(78% 0.008 250);
+  --color-muted: oklch(58% 0.010 250);
+
+  --color-rule: oklch(25% 0.010 250);
+  --color-rule-2: oklch(35% 0.012 250);
+
+  /* Acid Volt Hardware Signal (Wooting / Razer Pro inspired — single unmistakable accent) */
+  --color-accent: oklch(89% 0.21 122);
+  --color-accent-hover: oklch(92% 0.20 122);
+  --color-accent-ink: oklch(13% 0.02 122);
+  --color-accent-soft: oklch(24% 0.07 122);
+  --color-focus: oklch(89% 0.21 122);
+
+  /* Cool Telemetry Accent (secondary technical status only) */
+  --color-cool: oklch(74% 0.11 230);
+  --color-cool-soft: oklch(23% 0.04 230);
+
+  /* Semantic Status */
+  --color-ok: oklch(78% 0.16 148);
+  --color-ok-soft: oklch(22% 0.05 148);
+  --color-warn: oklch(82% 0.15 82);
+  --color-warn-soft: oklch(24% 0.05 82);
+  --color-bad: oklch(68% 0.19 25);
+  --color-bad-soft: oklch(23% 0.06 25);
+
+  /* Typography */
+  --font-display: "Clash Display", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Modular Type Scale */
+  --text-display: clamp(2.25rem, 4.4vw, 4rem);
+  --text-display-s: clamp(1.75rem, 3vw, 2.75rem);
+  --text-section: clamp(1.5rem, 2.4vw, 2.125rem);
+  --text-title: clamp(1.0625rem, 1.3vw, 1.25rem);
+  --text-lead: clamp(1rem, 1.2vw, 1.125rem);
+  --text-md: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+
+  /* Spacing Scale (4px grid) */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 88px;
+
+  /* Layout Canvas */
+  --container-max: 1380px;
+  --gutter: clamp(16px, 3.5vw, 48px);
+  --nav-height: 64px;
+
+  /* Radii */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 400ms;
+
+  /* Z-index Ladder */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-nav: 300;
+  --z-drawer: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+}

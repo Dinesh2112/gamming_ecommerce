@@ -1,8 +1,22 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from '../axiosConfig';
+import { toast } from 'react-hot-toast';
 import { UserContext } from '../context/UserContext';
-import { LucideShield, LucideZap, LucideRotateCcw, LucideTruck } from 'lucide-react';
+import {
+  ShieldCheck,
+  RotateCcw,
+  Truck,
+  Minus,
+  Plus,
+  ShoppingBag,
+  ChevronRight,
+  Cpu,
+  Layers,
+} from 'lucide-react';
+import SegmentedControl from '../components/ui/SegmentedControl';
+import HardwareImage from '../components/ui/HardwareImage';
+import { GamingSpecChips, HardwareTelemetryBars } from '../components/ui/HardwareTelemetry';
 import './ProductDetails.css';
 
 const ProductDetails = () => {
@@ -16,154 +30,279 @@ const ProductDetails = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchProduct = async () => {
       try {
         setLoading(true);
         const res = await axios.get(`/api/products/${productId}`);
         setProduct(res.data);
-        if (res.data?.category) {
-          const relRes = await axios.get(`/api/products?category=${res.data.category}`);
-          setRelated(relRes.data.filter(p => p.id !== res.data.id).slice(0, 4));
+        setQuantity(1);
+        const categoryValue =
+          typeof res.data?.category === 'object' && res.data?.category !== null
+            ? res.data.category.name
+            : res.data?.category;
+        if (categoryValue) {
+          const relRes = await axios.get(
+            `/api/products?category=${encodeURIComponent(categoryValue)}`
+          );
+          const relList = Array.isArray(relRes.data) ? relRes.data : [];
+          setRelated(relList.filter((p) => p.id !== res.data.id).slice(0, 3));
         }
-        setLoading(false);
       } catch (err) {
         console.error(err);
+      } finally {
         setLoading(false);
       }
     };
-    fetch();
+    fetchProduct();
     window.scrollTo(0, 0);
   }, [productId]);
 
   const handleAddToCart = async () => {
-    if (!user) { navigate('/login'); return; }
+    if (!user) {
+      toast('Sign in to add hardware to your cart');
+      navigate('/login');
+      return;
+    }
     try {
       await axios.post('/api/cart/add', { productId, quantity });
-      const msg = document.createElement('div');
-      msg.className = 'deployment-msg';
-      msg.innerHTML = 'UNIT DEPLOYED TO LOGISTICS';
-      document.body.appendChild(msg);
-      setTimeout(() => msg.remove(), 2500);
+      window.dispatchEvent(new Event('hd-cart-updated'));
+      toast.success(`Added ${quantity} × ${product.name} to cart`);
     } catch (err) {
-      alert('Action Interrupted');
+      toast.error(err.response?.data?.message || 'Could not add item to cart');
     }
   };
 
-  if (loading) return <div className="p-loader"><div className="loader"></div></div>;
-  if (!product) return <div className="p-error">SIGNAL LOST: PRODUCT NOT FOUND</div>;
+  if (loading) {
+    return (
+      <div className="hd-loading-center">
+        <div className="hd-spinner" />
+        <span>Loading hardware specifications…</span>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="details-missing container">
+        <h1>Product not found</h1>
+        <p>This hardware unit is unavailable or has been removed from the catalog.</p>
+        <Link to="/products" className="btn-primary">
+          Return to catalog
+        </Link>
+      </div>
+    );
+  }
+
+  const categoryName =
+    typeof product.category === 'object' && product.category !== null
+      ? product.category.name
+      : product.category || 'Hardware';
+
+  const specEntries = Object.entries(product.specifications || {});
 
   return (
-    <div className="tactical-wrapper container">
-      <div className="breadcrumb glass">
-        <Link to="/">COMMAND</Link> / 
-        <Link to={`/products?category=${product.category}`}>ARMORY</Link> / 
-        <span>{product.name.toUpperCase()}</span>
-      </div>
+    <div className="details-page container">
+      <nav className="details-breadcrumb" aria-label="Breadcrumb">
+        <Link to="/">Home</Link>
+        <ChevronRight size={14} strokeWidth={1.5} aria-hidden="true" />
+        <Link to={`/products?category=${encodeURIComponent(categoryName)}`}>
+          {categoryName}
+        </Link>
+        <ChevronRight size={14} strokeWidth={1.5} aria-hidden="true" />
+        <span aria-current="page">{product.name}</span>
+      </nav>
 
-      <div className="product-module">
-        <div className="product-visuals">
-          <div className="main-display glass">
-            <img src={product.imageUrl} alt={product.name} />
-            <div className="scan-line"></div>
-          </div>
-          <div className="spec-highlights">
-            <div className="spec-point glass">
-              <LucideZap size={18} /> <span>HIGH CALIBER</span>
-            </div>
-            <div className="spec-point glass">
-              <LucideShield size={18} /> <span>ELITE GRADE</span>
-            </div>
+      <div className="details-hero-grid">
+        <div className="details-gallery">
+          <div className="details-image-frame">
+            <HardwareImage product={product} alt={product.name} loading="eager" />
           </div>
         </div>
 
-        <div className="product-intel">
-          <div className="intel-header">
-            <span className="brand-tag">{product.brand || 'HYPERDRIVE'}</span>
-            <h1 className="unit-name">{product.name}</h1>
-            <div className="price-readout">
-              <span className="label">VALUATION:</span>
-              <span className="value">₹{product.price.toLocaleString()}</span>
-            </div>
+        <div className="details-info">
+          <div className="details-kicker-row">
+            <span className="details-brand">{product.brand || categoryName}</span>
+            <span className="details-serial mono">
+              #HD-{String(product.id).substring(0, 6)}
+            </span>
           </div>
 
-          <div className="status-readout glass">
-            <div className="stat">
-              <span className="s-label">STOCK LEVEL</span>
-              <span className={`s-value ${product.stock > 0 ? 'ok' : 'crit'}`}>
-                {product.stock > 0 ? `${product.stock} UNITS` : 'DEPLETED'}
-              </span>
-            </div>
-            <div className="stat">
-              <span className="s-label">SERIAL</span>
-              <span className="s-value">#HD-{product.id.substring(0,6)}</span>
-            </div>
+          <h1>{product.name}</h1>
+
+          <div className="details-price-band">
+            <span className="details-price mono">
+              ₹{Number(product.price || 0).toLocaleString('en-IN')}
+            </span>
+            <span
+              className={`details-stock mono ${product.stock > 0 ? 'is-ok' : 'is-out'}`}
+            >
+              {product.stock > 0 ? `${product.stock} units ready` : 'Out of stock'}
+            </span>
           </div>
 
-          <p className="briefing">{product.description}</p>
+          <p className="details-desc">{product.description}</p>
 
-          <div className="purchase-ops">
-            <div className="qty-control glass">
-              <button onClick={() => setQuantity(q => Math.max(1, q-1))}>-</button>
-              <span>{quantity}</span>
-              <button onClick={() => setQuantity(q => Math.min(product.stock, q+1))}>+</button>
+          <GamingSpecChips product={product} max={3} />
+
+          <div className="details-purchase-row">
+            <div className="details-qty" aria-label="Quantity selector">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={quantity <= 1}
+              >
+                <Minus size={15} strokeWidth={1.7} />
+              </button>
+              <span className="mono">{quantity}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQuantity((q) => Math.min(Math.max(1, product.stock), q + 1))}
+                disabled={product.stock <= 0 || quantity >= product.stock}
+              >
+                <Plus size={15} strokeWidth={1.7} />
+              </button>
             </div>
-            <button 
-              className="deploy-btn neon-btn"
+
+            <button
+              type="button"
+              className="btn-primary details-add-btn"
               onClick={handleAddToCart}
               disabled={product.stock <= 0}
             >
-              DEPLOY TO CART
+              <ShoppingBag size={16} strokeWidth={1.6} />
+              <span>{product.stock > 0 ? 'Add to cart' : 'Out of stock'}</span>
             </button>
           </div>
 
-          <div className="perks-grid">
-            <div className="perk"><LucideTruck size={20}/><p>ORBITAL DELIVERY</p></div>
-            <div className="perk"><LucideRotateCcw size={20}/><p>RECALL READY</p></div>
-            <div className="perk"><LucideShield size={20}/><p>FULL ARMOR</p></div>
-          </div>
+          <dl className="details-assurances">
+            <div>
+              <dt>
+                <Truck size={15} strokeWidth={1.5} aria-hidden="true" />
+                <span>48 h dispatch</span>
+              </dt>
+              <dd>Insured courier shipping</dd>
+            </div>
+            <div>
+              <dt>
+                <RotateCcw size={15} strokeWidth={1.5} aria-hidden="true" />
+                <span>30-day returns</span>
+              </dt>
+              <dd>Unopened seal coverage</dd>
+            </div>
+            <div>
+              <dt>
+                <ShieldCheck size={15} strokeWidth={1.5} aria-hidden="true" />
+                <span>3-year warranty</span>
+              </dt>
+              <dd>Direct brand support</dd>
+            </div>
+          </dl>
+
+          <HardwareTelemetryBars product={product} />
         </div>
       </div>
 
-      <div className="data-tabs">
-        <div className="tabs-nav">
-          <button className={activeTab === 'specs' ? 'active' : ''} onClick={() => setActiveTab('specs')}>TECH SPECS</button>
-          <button className={activeTab === 'intel' ? 'active' : ''} onClick={() => setActiveTab('intel')}>INTEL</button>
+      {/* Interactive Specification & Overview Sheet */}
+      <section className="details-tabs-section">
+        <div className="details-tabs-head">
+          <SegmentedControl
+            value={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="Product information views"
+            items={[
+              { value: 'specs', label: 'Specifications', icon: Cpu },
+              { value: 'intel', label: 'Overview & compatibility', icon: Layers },
+            ]}
+          />
         </div>
-        <div className="tabs-body glass">
+
+        <div className="details-tabs-panel surface-card">
           {activeTab === 'specs' ? (
-            <div className="specs-list">
-              {Object.entries(product.specifications || {}).map(([k, v]) => (
-                <div key={k} className="spec-row">
-                  <span className="s-key">{k.toUpperCase()}</span>
-                  <span className="s-val">{v}</span>
-                </div>
-              ))}
-            </div>
+            specEntries.length > 0 ? (
+              <dl className="details-specs-dl">
+                {specEntries.map(([k, v]) => (
+                  <div key={k} className="details-spec-row">
+                    <dt>
+                      {k.charAt(0).toUpperCase() + k.slice(1).replace(/([A-Z])/g, ' $1')}
+                    </dt>
+                    <dd className="mono">{String(v)}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="details-empty-specs">
+                Detailed technical specifications are listed in the overview tab.
+              </p>
+            )
           ) : (
-            <div className="intel-text">{product.detailedDescription || 'No additional intel available for this unit.'}</div>
+            <div className="details-overview-grid">
+              <div>
+                <h3>Architecture notes</h3>
+                <p>
+                  {product.detailedDescription ||
+                    product.description ||
+                    'No additional notes recorded for this component.'}
+                </p>
+              </div>
+              {(product.features?.length > 0 || product.compatibleWith?.length > 0) && (
+                <div className="details-tags-col">
+                  {product.features?.length > 0 && (
+                    <div>
+                      <h4>Key capabilities</h4>
+                      <div className="details-tag-list">
+                        {product.features.map((f, idx) => (
+                          <span key={idx} className="details-tag">
+                            {f}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {product.compatibleWith?.length > 0 && (
+                    <div>
+                      <h4>Compatible platforms</h4>
+                      <div className="details-tag-list">
+                        {product.compatibleWith.map((c, idx) => (
+                          <span key={idx} className="details-tag">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
-      </div>
+      </section>
 
       {related.length > 0 && (
-        <div className="related-units">
-          <h2 className="area-title">SIMILAR CALIBER</h2>
-          <div className="related-grid">
-            {related.map(r => (
-              <div key={r.id} className="rel-card glass" onClick={() => navigate(`/product/${r.id}`)}>
-                <img src={r.imageUrl} alt={r.name} />
-                <div className="rel-info">
-                  <h4>{r.name}</h4>
-                  <p>₹{r.price.toLocaleString()}</p>
+        <section className="details-related">
+          <h2>Compatible &amp; similar hardware</h2>
+          <div className="details-related-grid">
+            {related.map((r) => (
+              <article
+                key={r.id}
+                className="related-card"
+                onClick={() => navigate(`/product/${r.id}`)}
+              >
+                <div className="related-media">
+                  <HardwareImage product={r} alt={r.name} />
                 </div>
-              </div>
+                <div className="related-body">
+                  <h3>{r.name}</h3>
+                  <span className="mono">₹{Number(r.price || 0).toLocaleString('en-IN')}</span>
+                </div>
+              </article>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
 };
 
 export default ProductDetails;
- 

@@ -1,17 +1,19 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { UserContext } from '../context/UserContext';
-import './Auth.css';
 import { toast } from 'react-hot-toast';
-import { LucideLock, LucideMail, LucideTerminal } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ArrowRight } from 'lucide-react';
+import './Auth.css';
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useContext(UserContext);
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -19,61 +21,84 @@ const Login = () => {
     try {
       const result = await login(formData.email, formData.password);
       if (result.success) {
-        toast.success('ACCESS GRANTED');
+        toast.success('Signed in');
         navigate('/');
       } else {
-        toast.error(result.message || 'ACCESS DENIED');
+        toast.error(result.message || 'Invalid credentials');
       }
-    } catch (err) {
-      toast.error('UPLINK FAILURE');
-    } finally { setLoading(false); }
+    } catch {
+      toast.error('Could not reach authentication server');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card glass-card">
-        <div className="auth-header">
-          <LucideTerminal className="auth-icon-main" size={40} />
-          <h2 className="glitch-title" data-text="IDENTIFICATION">IDENTIFICATION</h2>
-          <p className="auth-hint">Secure Uplink Required</p>
-        </div>
+    <div className="auth-page hd-grid-stage">
+      <div className="auth-card surface-panel">
+        <header className="auth-header">
+          <h1>Sign in</h1>
+          <p>Access your saved cart, order history, and build advisor.</p>
+        </header>
 
         <form onSubmit={handleLogin} className="auth-form">
-          <div className="input-field glass">
-            <LucideMail size={18} />
-            <input 
-              type="email" 
-              name="email" 
-              placeholder="PILOT EMAIL" 
-              value={formData.email}
-              onChange={handleChange} 
-              required 
-            />
+          <div className="auth-field">
+            <label htmlFor="login-email">Email address</label>
+            <div className="auth-input-wrap">
+              <Mail size={16} strokeWidth={1.6} className="auth-input-icon" aria-hidden="true" />
+              <input
+                id="login-email"
+                type="email"
+                name="email"
+                className="hd-input auth-input"
+                placeholder="you@example.com"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
           </div>
 
-          <div className="input-field glass">
-            <LucideLock size={18} />
-            <input 
-              type="password" 
-              name="password" 
-              placeholder="ENCRYPTION KEY" 
-              value={formData.password}
-              onChange={handleChange} 
-              required 
-            />
+          <div className="auth-field">
+            <label htmlFor="login-password">Password</label>
+            <div className="auth-input-wrap">
+              <Lock size={16} strokeWidth={1.6} className="auth-input-icon" aria-hidden="true" />
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                className="hd-input auth-input auth-input-pass"
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
+              <button
+                type="button"
+                className="auth-eye-btn"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((s) => !s)}
+              >
+                {showPassword ? <EyeOff size={16} strokeWidth={1.6} /> : <Eye size={16} strokeWidth={1.6} />}
+              </button>
+            </div>
           </div>
 
-          <button type="submit" disabled={loading} className="neon-btn auth-submit">
-            {loading ? 'VERIFYING...' : 'ESTABLISH LINK'}
+          <button type="submit" disabled={loading} className="btn-primary auth-submit">
+            <span>{loading ? 'Signing in…' : 'Sign in'}</span>
+            {!loading && <ArrowRight size={16} strokeWidth={1.6} />}
           </button>
         </form>
 
-        <div className="auth-footer">
-          <span>NEW PILOT?</span>
-          <Link to="/signup" className="auth-link">REGISTER ASSET</Link>
-        </div>
+        <footer className="auth-footer">
+          <span>New to HyperDrive?</span>
+          <Link to="/signup" className="auth-link">
+            Create an account
+          </Link>
+        </footer>
       </div>
-      <div className="auth-bg-fx"></div>
     </div>
   );
 };

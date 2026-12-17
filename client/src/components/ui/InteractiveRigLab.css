@@ -1,0 +1,318 @@
+.rig-lab-section {
+  padding: clamp(44px, 6vw, 80px) 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.rig-lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.rig-lab-header h2 {
+  font-size: var(--text-section);
+  margin-bottom: 4px;
+}
+
+.rig-lab-header p {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.rig-lab-card {
+  overflow: hidden;
+  background-color: var(--color-paper-2);
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.lab-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+  border-right: 1px solid var(--color-rule);
+  background-color: var(--color-paper);
+}
+
+.lab-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 10px var(--space-md);
+  border-bottom: 1px solid var(--color-rule);
+  background-color: var(--color-paper-3);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-stage-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.lab-accent-txt {
+  color: var(--color-accent);
+}
+
+.lab-icon-toggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--color-rule-2);
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lab-icon-toggle:hover {
+  border-color: var(--color-accent);
+}
+
+/* Switch Cluster */
+.key-cluster-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: var(--space-lg);
+  user-select: none;
+}
+
+.key-cluster-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.lab-key-spacer {
+  width: 58px;
+  height: 54px;
+}
+
+.lab-keycap {
+  min-width: 58px;
+  height: 54px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-rule-2);
+  border-bottom-width: 4px;
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 60ms var(--ease-out),
+    border-color 60ms var(--ease-out),
+    background-color 60ms var(--ease-out);
+}
+
+.lab-keycap.is-accent {
+  background-color: var(--color-accent);
+  border-color: oklch(72% 0.18 122);
+  color: var(--color-accent-ink);
+}
+
+.lab-keycap.is-wide {
+  min-width: 82px;
+}
+
+.lab-keycap.is-space {
+  min-width: 112px;
+}
+
+.lab-keycap.is-down,
+.lab-keycap:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+  border-color: var(--color-accent);
+}
+
+/* Monitor Refresh Tracks */
+.refresh-tracks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.refresh-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.refresh-label {
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.refresh-lane {
+  position: relative;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-paper-2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding-inline: 10px;
+}
+
+.refresh-puck {
+  width: 36px;
+  height: 22px;
+  border-radius: 5px;
+  will-change: transform;
+}
+
+.refresh-puck.is-muted {
+  background-color: var(--color-muted);
+}
+
+.refresh-puck.is-volt {
+  background-color: var(--color-accent);
+}
+
+/* Aim Calibration Arena */
+.aim-arena {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.aim-target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: crosshair;
+  touch-action: manipulation;
+  transition: left 90ms var(--ease-out), top 90ms var(--ease-out);
+}
+
+.aim-target:active {
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+/* Right Info Panel */
+.lab-info-col {
+  padding: clamp(20px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.lab-kicker {
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.lab-info-col h3 {
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+}
+
+.lab-info-col p {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  line-height: 1.6;
+}
+
+.lab-control-well {
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-paper-3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-control-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+}
+
+.lab-control-label span.mono {
+  color: var(--color-accent);
+}
+
+.lab-control-well input[type="range"] {
+  width: 100%;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.lab-range-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.lab-hz-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.lab-hz-btn {
+  min-height: 40px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-rule-2);
+  background-color: var(--color-paper-3);
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lab-hz-btn.is-active {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.lab-cta {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .lab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-stage {
+    border-right: none;
+    border-bottom: 1px solid var(--color-rule);
+  }
+}

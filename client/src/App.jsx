@@ -1,6 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useContext, useCallback } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
-import Navbar from './components/Navbar';
+import Navbar, { fetchCartCountSafe } from './components/Navbar';
+import MobileDock from './components/ui/MobileDock';
+import { UserContext } from './context/UserContext';
 import './App.css';
 import './components/Navbar.css';
 import Cart from './pages/Cart';
@@ -10,40 +12,48 @@ import ProductDetails from './pages/ProductDetails';
 import Signup from './components/Signup';
 import Login from './components/Login';
 import AIAssistant from './pages/AIAssistant';
-import { 
-  Dashboard, 
-  ProductManagement, 
+import {
+  Dashboard,
+  ProductManagement,
   OrderManagement,
-  UserManagement 
+  UserManagement,
 } from './pages/admin';
 import Home from './pages/Home';
 
 const App = () => {
-  // Check token validity on startup
+  const { user } = useContext(UserContext);
+  const [cartCount, setCartCount] = useState(0);
+
+  const refreshCartCount = useCallback(async () => {
+    const count = await fetchCartCountSafe();
+    setCartCount(count);
+  }, []);
+
+  // Validate stored token format on startup
   useEffect(() => {
-    const checkToken = () => {
-      const token = localStorage.getItem('token');
-      if (token) {
-        try {
-          // Check if token is in proper format
-          const parts = token.split('.');
-          if (parts.length !== 3) {
-            console.error('Invalid token format detected, clearing token');
-            localStorage.removeItem('token');
-          }
-        } catch (error) {
-          console.error('Error checking token, clearing for safety', error);
+    const token = localStorage.getItem('token');
+    if (token) {
+      try {
+        if (token.split('.').length !== 3) {
           localStorage.removeItem('token');
         }
+      } catch {
+        localStorage.removeItem('token');
       }
-    };
-    
-    checkToken();
+    }
   }, []);
-  
+
+  // Sync cart count when user logs in or cart actions occur
+  useEffect(() => {
+    refreshCartCount();
+    const handler = () => refreshCartCount();
+    window.addEventListener('hd-cart-updated', handler);
+    return () => window.removeEventListener('hd-cart-updated', handler);
+  }, [user, refreshCartCount]);
+
   return (
-    <div className="app">
-      <Navbar />
+    <div className="app-shell">
+      <Navbar cartCount={cartCount} />
       <main className="main-content">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -60,34 +70,41 @@ const App = () => {
           <Route path="/admin/users" element={<UserManagement />} />
         </Routes>
       </main>
-      <footer className="footer-terminal">
-        <div className="container footer-grid">
-          <div className="footer-brand">
-            <h3 className="glitch-title" data-text="HYPERDRIVE">HYPERDRIVE</h3>
-            <p>ELITE LOGISTICS & HARDWARE DEPLOYMENT</p>
+
+      <footer className="hd-footer">
+        <div className="container hd-footer-grid">
+          <div className="hd-footer-brand">
+            <span className="hd-footer-wordmark">HyperDrive</span>
+            <p>Precision PC components, calibrated peripherals, and build telemetry.</p>
           </div>
-          <div className="footer-nav">
-            <div className="nav-col">
-              <h5>SECTORS</h5>
-              <Link to="/products?category=Monitors">VISUALS</Link>
-              <Link to="/products?category=Keyboards">PERIPHERALS</Link>
-              <Link to="/products?category=Mouse">OPTICS</Link>
+
+          <div className="hd-footer-cols">
+            <div className="hd-footer-col">
+              <h4>Hardware</h4>
+              <Link to="/products?category=GPUs">Graphics cards</Link>
+              <Link to="/products?category=Monitors">Monitors</Link>
+              <Link to="/products?category=Keyboards">Keyboards</Link>
+              <Link to="/products?category=Laptops">Gaming laptops</Link>
             </div>
-            <div className="nav-col">
-              <h5>PROTOCOLS</h5>
-              <Link to="#">PRIVACY</Link>
-              <Link to="#">TERMS</Link>
-              <Link to="#">SUPPORT</Link>
+            <div className="hd-footer-col">
+              <h4>Workspace</h4>
+              <Link to="/ai-assistant">Build advisor</Link>
+              <Link to="/cart">Shopping cart</Link>
+              <Link to="/orders">Order history</Link>
+              <Link to={user ? '/orders' : '/login'}>
+                {user ? 'Account' : 'Sign in'}
+              </Link>
             </div>
           </div>
-          <div className="footer-auth">
-            <p className="copyright">&copy; {new Date().getFullYear()} HYPERDRIVE SYSTEMS. ALL RIGHTS RESERVED.</p>
-            <div className="status-line">
-              <span className="dot"></span> SYSTEM NOMINAL
-            </div>
+
+          <div className="hd-footer-colophon">
+            <p className="mono">&copy; {new Date().getFullYear()} HyperDrive Systems</p>
+            <p className="hd-footer-note">Built in Bengaluru · Direct hardware dispatch</p>
           </div>
         </div>
       </footer>
+
+      <MobileDock cartCount={cartCount} />
     </div>
   );
 };
